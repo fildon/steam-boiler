@@ -33,6 +33,7 @@ function fmt(minutes: number): string {
 export function ComparisonTable({ games, friendName }: { games: SharedGame[]; friendName: string }) {
   const [sortKey, setSortKey] = useState<SortKey>("difference");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
+  const [filter, setFilter] = useState("");
 
   function handleSort(key: SortKey) {
     if (key === sortKey) {
@@ -43,12 +44,26 @@ export function ComparisonTable({ games, friendName }: { games: SharedGame[]; fr
     }
   }
 
-  const sorted = sortGames(games, sortKey, sortDir);
+  const query = filter.trim().toLowerCase();
+  const sorted = sortGames(
+    query ? games.filter((g) => g.name.toLowerCase().includes(query)) : games,
+    sortKey,
+    sortDir
+  );
 
   return (
     <section>
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold">Shared games</h2>
+        <div className="flex items-center gap-3">
+          <h2 className="text-lg font-semibold">Shared games</h2>
+          <input
+            type="text"
+            placeholder="Filter by name…"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            className="text-sm px-3 py-1 rounded-md bg-slate-800 border border-slate-700 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-slate-500 w-48"
+          />
+        </div>
         <div className="flex items-center gap-2">
           <span className="text-xs text-slate-500 mr-1">Sort by</span>
           {SORT_OPTIONS.map((opt) => (
