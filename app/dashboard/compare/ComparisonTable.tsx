@@ -8,11 +8,7 @@ export type { SharedGame };
 type SortKey = "difference" | "my_hours" | "friend_hours";
 type SortDir = "asc" | "desc";
 
-const SORT_OPTIONS: { key: SortKey; label: string }[] = [
-  { key: "difference", label: "Difference" },
-  { key: "my_hours", label: "Your hours" },
-  { key: "friend_hours", label: "Their hours" },
-];
+const SORT_KEYS: SortKey[] = ["difference", "my_hours", "friend_hours"];
 
 function sortGames(games: SharedGame[], key: SortKey, dir: SortDir): SharedGame[] {
   const sorted = [...games].sort((a, b) => {
@@ -30,7 +26,7 @@ function fmt(minutes: number): string {
   return (minutes / 60).toFixed(1);
 }
 
-export function ComparisonTable({ games, friendName }: { games: SharedGame[]; friendName: string }) {
+export function ComparisonTable({ games, player1Name, player2Name }: { games: SharedGame[]; player1Name: string; player2Name: string }) {
   const [sortKey, setSortKey] = useState<SortKey>("difference");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [filter, setFilter] = useState("");
@@ -66,22 +62,25 @@ export function ComparisonTable({ games, friendName }: { games: SharedGame[]; fr
         </div>
         <div className="flex items-center gap-2">
           <span className="text-xs text-slate-500 mr-1">Sort by</span>
-          {SORT_OPTIONS.map((opt) => (
-            <button
-              key={opt.key}
-              onClick={() => handleSort(opt.key)}
-              className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
-                sortKey === opt.key
-                  ? "bg-blue-600 border-blue-600 text-white"
-                  : "border-slate-600 text-slate-400 hover:text-white hover:border-slate-400"
-              }`}
-            >
-              {opt.label}
-              {sortKey === opt.key && (
-                <span className="ml-1">{sortDir === "desc" ? "↓" : "↑"}</span>
-              )}
-            </button>
-          ))}
+          {SORT_KEYS.map((key) => {
+            const label = key === "difference" ? "Difference" : key === "my_hours" ? `${player1Name} hrs` : `${player2Name} hrs`;
+            return (
+              <button
+                key={key}
+                onClick={() => handleSort(key)}
+                className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
+                  sortKey === key
+                    ? "bg-blue-600 border-blue-600 text-white"
+                    : "border-slate-600 text-slate-400 hover:text-white hover:border-slate-400"
+                }`}
+              >
+                {label}
+                {sortKey === key && (
+                  <span className="ml-1">{sortDir === "desc" ? "↓" : "↑"}</span>
+                )}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -91,8 +90,8 @@ export function ComparisonTable({ games, friendName }: { games: SharedGame[]; fr
             <tr>
               <th className="px-4 py-3 text-left w-10">#</th>
               <th className="px-4 py-3 text-left">Game</th>
-              <th className="px-4 py-3 text-right">Your hrs</th>
-              <th className="px-4 py-3 text-right">{friendName}&apos;s hrs</th>
+              <th className="px-4 py-3 text-right">{player1Name}&apos;s hrs</th>
+              <th className="px-4 py-3 text-right">{player2Name}&apos;s hrs</th>
               <th className="px-4 py-3 text-right">Winner</th>
             </tr>
           </thead>
@@ -122,10 +121,10 @@ export function ComparisonTable({ games, friendName }: { games: SharedGame[]; fr
                 <td className="px-4 py-3 text-right text-slate-300">{fmt(game.friendMinutes)}</td>
                 <td className="px-4 py-3 text-right">
                   {game.winner === "me" && (
-                    <span className="text-xs font-medium text-blue-400">You</span>
+                    <span className="text-xs font-medium text-blue-400">{player1Name}</span>
                   )}
                   {game.winner === "friend" && (
-                    <span className="text-xs font-medium text-slate-300">{friendName}</span>
+                    <span className="text-xs font-medium text-slate-300">{player2Name}</span>
                   )}
                   {game.winner === "tie" && (
                     <span className="text-xs text-slate-600">—</span>

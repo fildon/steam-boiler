@@ -17,6 +17,7 @@ export async function generateMetadata({
 import { computeComparison } from "@/lib/comparison";
 import { ComparisonTable } from "@/app/dashboard/compare/ComparisonTable";
 import { CompareNav } from "@/app/compare/CompareNav";
+import { getSession } from "@/lib/session";
 
 function ProfileCard({ profile, totalHours, gameCount, label }: {
   profile: PlayerSummary; totalHours: number; gameCount: number; label: string;
@@ -61,6 +62,7 @@ export default async function PublicComparePage({
     );
   }
 
+  const session = await getSession();
   const [profile1, games1, profile2, games2] = await Promise.all([
     getPlayerSummary(steamid1),
     getOwnedGames(steamid1),
@@ -75,6 +77,10 @@ export default async function PublicComparePage({
       </div>
     );
   }
+
+  const viewerSteamId = session.isLoggedIn ? session.steamId : undefined;
+  const player1Name = viewerSteamId === steamid1 ? "You" : profile1.personaname;
+  const player2Name = viewerSteamId === steamid2 ? "You" : profile2.personaname;
 
   const private1 = games1.length === 0;
   const private2 = games2.length === 0;
@@ -115,7 +121,7 @@ export default async function PublicComparePage({
             {comparison.shared.length === 0 ? (
               <p className="text-slate-400">These players share no games in common.</p>
             ) : (
-              <ComparisonTable games={comparison.shared} friendName={profile2.personaname} />
+              <ComparisonTable games={comparison.shared} player1Name={player1Name} player2Name={player2Name} />
             )}
           </>
         )}
