@@ -102,6 +102,10 @@ export default async function PublicComparePage({
           <ProfileCard profile={profile2} totalHours={hours2} gameCount={games2.length} label="Player 2" />
         </div>
 
+        {steamid1 === steamid2 && (
+          <p className="text-slate-400 text-sm">{profile1.personaname} vs {profile1.personaname}. May the best {profile1.personaname} win.</p>
+        )}
+
         {(private1 || private2) && (
           <p className="text-slate-400">
             {private1 && private2
