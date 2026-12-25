@@ -11,7 +11,7 @@ export default async function Home() {
     <main className="min-h-screen bg-slate-900 flex flex-col items-center justify-center gap-6 p-8">
       <h1 className="text-4xl font-bold text-white tracking-tight">Steam Boiler</h1>
       <p className="text-slate-400 text-lg text-center max-w-md">
-        Analyse your Steam library — playtime, achievements, games, and more.
+        Analyse your Steam library — playtime, games, and more.
       </p>
       <a
         href="/api/auth/login"
