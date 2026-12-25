@@ -2,6 +2,10 @@ export const dynamic = "force-dynamic";
 
 import { getSession } from "@/lib/session";
 import { redirect } from "next/navigation";
+import { FindPlayer } from "@/components/FindPlayer";
+
+// steamcommunity.com/id/fildon
+const EXAMPLE_STEAM_ID = "76561197999972766";
 
 export default async function Home() {
   const session = await getSession();
@@ -11,15 +15,32 @@ export default async function Home() {
     <main className="min-h-screen bg-slate-900 flex flex-col items-center justify-center gap-6 p-8">
       <h1 className="text-4xl font-bold text-white tracking-tight">Steam Boiler</h1>
       <p className="text-slate-400 text-lg text-center max-w-md">
-        Analyse your Steam library — playtime, games, and more.
+        See where all those hours went, and compare libraries with a friend.
       </p>
-      <a
-        href="/api/auth/login"
-        className="flex items-center gap-3 bg-[#1b2838] hover:bg-[#2a475e] border border-slate-600 text-white font-semibold px-6 py-3 rounded-lg transition-colors"
-      >
-        <SteamIcon />
-        Sign in with Steam
-      </a>
+
+      <div className="w-full max-w-md flex flex-col gap-8 mt-4">
+        <a
+          href={`/player/${EXAMPLE_STEAM_ID}`}
+          className="text-center font-semibold bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg transition-colors"
+        >
+          See an example library
+        </a>
+
+        <FindPlayer />
+
+        <div className="flex flex-col gap-2 border-t border-slate-700 pt-8">
+          <a
+            href="/api/auth/login"
+            className="flex items-center justify-center gap-3 bg-[#1b2838] hover:bg-[#2a475e] border border-slate-600 text-white font-semibold px-6 py-3 rounded-lg transition-colors"
+          >
+            <SteamIcon />
+            Sign in with Steam
+          </a>
+          <p className="text-sm text-slate-400 text-center">
+            Adds game suggestions from your own library, and a leaderboard of your friends.
+          </p>
+        </div>
+      </div>
     </main>
   );
 }

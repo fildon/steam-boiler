@@ -46,6 +46,15 @@ export async function getPlayerSummaries(steamIds: string[]): Promise<PlayerSumm
   return results.flat();
 }
 
+export async function resolveCustomName(name: string): Promise<string | null> {
+  const res = await fetch(
+    `${BASE}/ISteamUser/ResolveVanityURL/v1/?key=${key()}&vanityurl=${encodeURIComponent(name)}`,
+    { next: { revalidate: 60 } }
+  );
+  const data = await res.json();
+  return data.response.steamid ?? null;
+}
+
 export async function getFriendList(steamId: string): Promise<string[]> {
   const res = await fetch(
     `${BASE}/ISteamUser/GetFriendList/v1/?key=${key()}&steamid=${steamId}&relationship=friend`,
